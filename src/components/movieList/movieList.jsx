@@ -16,7 +16,7 @@ const MovieList = () => {
     }, [type])
 
     const getData = () => {
-        fetch(`https://api.themoviedb.org/3/movie/${type?type:"top_rated"}?api_key=c1d8549e37f77bc389b1d7c502ec038e&language=en-US`)
+        fetch(`https://api.themoviedb.org/3/movie/${type?type:"top_rated"}?api_key=${import.meta.env.VITE_TMDB_KEY}&language=en-US`)
         .then(res => res.json())
         .then(data => setMovieList(data.results))
     }

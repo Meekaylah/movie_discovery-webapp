@@ -3,7 +3,7 @@ import axios from "axios"
 import { useState, useEffect } from "react";
 import "./search.css"
 import { UilSearch } from "@iconscout/react-unicons"
-const searchAPI = "https://api.themoviedb.org/3/search/movie?&api_key=c1d8549e37f77bc389b1d7c502ec038e&query=";
+const searchAPI = `https://api.themoviedb.org/3/search/movie?&api_key=${import.meta.env.VITE_TMDB_KEY}&query=`;
 
 function Search() {
     const [show, setShow] = useState(false);
