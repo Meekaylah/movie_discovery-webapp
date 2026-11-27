@@ -76,7 +76,7 @@ const Home = () => {
                 {
                     popularMovies.slice(0,5).map(movie => (
                         <SwiperSlide>
-                            <Link style={{textDecoration:"none", color:"white"}} to={`/movies/${movie.id}`} >
+                            <Link className="posterLink" to={`/movies/${movie.id}`} >
                                 <div className="posterImage">
                                     <img src={`https://image.tmdb.org/t/p/original/${movie && movie.backdrop_path}`} />
                                 </div>
