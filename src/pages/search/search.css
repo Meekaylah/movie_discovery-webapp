@@ -1,8 +1,16 @@
+/* The wrapper is only ever as big as the search box; the dropdown floats below it */
+.all-search {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+}
+
 .search-bar {
     padding: 0.6rem 1rem;
     border: 1px solid #fff;
     border-radius: 0.3rem;
-    display: inline-flex;
+    display: flex;
+    align-items: center;
 }
 
 .search-bar input[type="search"] {
@@ -23,16 +31,87 @@ input::-webkit-search-cancel-button {
     margin-right: 0.7rem;
     cursor: pointer;
 }
-   
+
 .search-bar svg {
-    margin-bottom: -2.5px;
+    flex-shrink: 0;
 }
 
 .hide {
     display: none;
 }
 
-.all-search {
+/* Dropdown */
+
+.search_dropdown {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    left: 0;
+    width: 100%;
+    z-index: 20;
+    overflow: hidden;
+    border-radius: 0.5rem;
+    background: rgba(16, 15, 15, 0.95);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.search_result {
     display: flex;
-    flex-direction: column;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.6rem 0.85rem;
+    color: #fff;
+    text-align: left;
+    text-decoration: none;
+    transition: background-color .15s;
+}
+
+.search_result + .search_result {
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.search_result:hover,
+.search_result:focus-visible {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.search_result_poster {
+    flex-shrink: 0;
+    width: 3rem;
+    height: 4.5rem;
+    border-radius: 0.25rem;
+    background: #3a3a3a;
+    object-fit: cover;
+}
+
+.search_result_text {
+    min-width: 0;
+}
+
+.search_result_title {
+    overflow: hidden;
+    font-size: 1rem;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.search_result_year {
+    margin-top: 0.2rem;
+    color: #b5b3bd;
+    font-size: 0.85rem;
+}
+
+.search_empty {
+    padding: 0.9rem 1rem;
+    color: #b5b3bd;
+    font-size: 0.95rem;
+    text-align: left;
+}
+
+@media (max-width: 580px) {
+    .search_dropdown {
+        left: auto;
+        right: 0;
+        width: max(100%, 16rem);
+    }
 }

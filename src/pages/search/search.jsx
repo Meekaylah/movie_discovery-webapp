@@ -1,71 +1,87 @@
 import Result from "../../components/result/result";
 import axios from "axios"
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import "./search.css"
 import { UilSearch } from "@iconscout/react-unicons"
 const searchAPI = `https://api.themoviedb.org/3/search/movie?&api_key=${import.meta.env.VITE_TMDB_KEY}&query=`;
 
 function Search() {
-    const [show, setShow] = useState(false);
-    const [movies, setMovies] = useState([])
+    const [open, setOpen] = useState(false)
+    const [movies, setMovies] = useState(null)   // null until a search has returned
     const [search, setSearch] = useState("")
+    const wrapperRef = useRef(null)
+
+    const query = search.trim()
 
     const changeTheSearch = (event) => {
         setSearch(event.target.value)
+        setOpen(true)
     }
 
-      const getSearchedMovies = () => {
-        axios.get(
-            searchAPI + search
-        )
-        .then(
-            (response) => {
-                console.log(response.data.results)
-                setMovies(response.data.results)
-            }
-        )
-        .catch(
-            (error) => {
-                console.log(error)
-            }
-        )
-      }
+    const closeAndClear = () => {
+        setOpen(false)
+        setSearch("")
+    }
 
-      useEffect(() => {
+    // Search 300ms after the last keystroke, ignoring answers to older queries
+    useEffect(() => {
+        if (!query) {
+            setMovies(null)
+            return
+        }
+
+        let ignore = false
+        const timer = setTimeout(() => {
+            axios.get(searchAPI + encodeURIComponent(query))
+            .then((response) => {
+                if (!ignore) setMovies(response.data.results)
+            })
+            .catch((error) => {
+                console.error(error)
+            })
+        }, 300)
+
+        return () => {
+            ignore = true
+            clearTimeout(timer)
+        }
+    }, [query])
+
+    // Close the dropdown when clicking anywhere outside the search
+    useEffect(() => {
         const handleOutsideClick = (e) => {
-          if (show && !e.target.closest('.results')) {
-            setShow(!show);
-          }
-        };
-      
-        document.body.addEventListener('click', handleOutsideClick);
-      
-      }, [show]);
-
-      useEffect(
-        () => {
-            setMovies([])
-            if (search === "") {
-                setShow(!show);
-            } else {
-                getSearchedMovies()
+            if (wrapperRef.current && !wrapperRef.current.contains(e.target)) {
+                setOpen(false)
             }
-        }, [search]
-      )
+        }
+
+        document.addEventListener("mousedown", handleOutsideClick)
+        return () => document.removeEventListener("mousedown", handleOutsideClick)
+    }, [])
+
+    const handleKeyDown = (e) => {
+        if (e.key === "Escape") setOpen(false)
+    }
 
     return (
-        <>
-        <div className="all-search">
+        <div className="all-search" ref={wrapperRef} onKeyDown={handleKeyDown}>
             <div className="search-bar">
-                <input type="search" value={search} onChange={changeTheSearch} placeholder="What do you want to watch?" />
-                <UilSearch size="16" color="#fff"  />
+                <input
+                    type="search"
+                    value={search}
+                    onChange={changeTheSearch}
+                    onFocus={() => setOpen(true)}
+                    placeholder="What do you want to watch?"
+                />
+                <UilSearch size="16" color="#fff" />
             </div>
-            <div className={`${show ? "hide" : "show"}`}>
-            <Result movies={movies} />
-            </div>
+            {
+                open && query && movies !== null &&
+                <div className="search_dropdown">
+                    <Result movies={movies} onSelect={closeAndClear} />
+                </div>
+            }
         </div>
-        </>
-        
     )
 }
 

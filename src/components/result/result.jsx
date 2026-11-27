@@ -1,31 +1,28 @@
-import React from 'react'
 import { Link } from  "react-router-dom"
 
-function Result(props) {
-    const boxes = props.movies.slice(0,3).map(
-        (item) => {
-            return <Box id ={item.id} image={item.poster_path} title={item.original_title} release={item.release_date}/>
-        }
-    )
-    return (
-        <div className="w-[32.8rem] grid md:grid-cols-3 gap-5">
-            {boxes}
-        </div>
-    )
-}
+const imagePath = "https://image.tmdb.org/t/p/w92"
 
-const Box = (props) => {
-    const imagePath = "https://image.tmdb.org/t/p/w1280"
+function Result({ movies, onSelect }) {
+    if (movies.length === 0) {
+        return <p className="search_empty">No results found</p>
+    }
+
     return (
-        <Link to={`/movies/${props.id}`} style={{textDecoration:"none", color:"white"}}>
-            <div className="flex shadow min-h-[200px] mt-3 pb-1">
-                <img src={imagePath + props.image} className='w-[100px]' />
-                <div className='flex-col justify-between px-2 items-center'>
-                    <p className='text-xl text-white'>{props.title}</p>
-                    <p className='text-xl text-white'>{props.release}</p>
-                </div>
-            </div>
-        </Link>
+        <>
+            {movies.slice(0, 3).map(movie => (
+                <Link key={movie.id} to={`/movies/${movie.id}`} className="search_result" onClick={onSelect}>
+                    {
+                        movie.poster_path
+                        ? <img src={imagePath + movie.poster_path} alt="" className="search_result_poster" />
+                        : <div className="search_result_poster" />
+                    }
+                    <div className="search_result_text">
+                        <p className="search_result_title">{movie.title}</p>
+                        {movie.release_date && <p className="search_result_year">{movie.release_date.slice(0, 4)}</p>}
+                    </div>
+                </Link>
+            ))}
+        </>
     )
 }
 
